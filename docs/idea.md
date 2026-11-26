@@ -60,11 +60,11 @@ Nói cách khác, sơ đồ, bộ lọc và giỏ vé cùng đọc từ một ng
 
 ## 7. Phạm vi: những gì không làm
 
-Đề chỉ yêu cầu dữ liệu giả và nói rõ không bắt buộc API hay cơ sở dữ liệu. Vì vậy ứng dụng không có:
+Đề chỉ yêu cầu dữ liệu giả và nói rõ không bắt buộc API hay cơ sở dữ liệu. Ứng dụng chỉ lưu dữ liệu giả trong một cơ sở dữ liệu SQLite ngay trên máy. Ứng dụng không có:
 
 - Đăng nhập, tài khoản người dùng.
 - Thanh toán thật.
-- Máy chủ, API hay cơ sở dữ liệu.
+- Máy chủ, API hay cơ sở dữ liệu từ xa.
 - Gửi vé qua email hay mã QR.
 
 Nút "Đặt vé" nếu có chỉ cần chuyển các chỗ đang chọn sang trạng thái đã đặt trong bộ nhớ, để minh họa. Đề ghi chức năng thêm không thay thế các yêu cầu bắt buộc và không được cộng điểm bù, nên không dành thời gian cho phần ngoài đề.

@@ -24,7 +24,8 @@ Mỗi yêu cầu có một mã (ví dụ `CV-01`) để đánh dấu khi kiểm 
 | Vẽ | `CustomPaint` và `CustomPainter` | Đúng yêu cầu vẽ trên một Canvas |
 | Cử chỉ | `GestureDetector` với các sự kiện scale (pan và pinch) và tap | Tự xử lý ma trận, không dùng `InteractiveViewer` |
 | Quản lý trạng thái | `ChangeNotifier` kèm `ListenableBuilder` có sẵn trong Flutter | Không cần thêm thư viện |
-| Thư viện ngoài | Không dùng | Tránh phụ thuộc không cần thiết |
+| Cơ sở dữ liệu | SQLite trên máy qua `sqflite`, cấu trúc và dữ liệu giả viết bằng SQL trong `assets/db/` | Đề không bắt buộc, chọn vì quen SQL. Trạng thái "đang chọn" không lưu vào database |
+| Thư viện ngoài | `sqflite`, và `sqflite_common_ffi` chỉ để test | Ngoài ra không thêm gì |
 | Thiết bị chạy | Emulator Android hoặc máy thật | Cần để quay video và thử xoay màn hình |
 
 Đề cho phép dùng "công nghệ tương đương được giảng viên chấp thuận". Flutter đã nằm sẵn trong danh sách ghi rõ, nên không cần xin phép thêm.

@@ -4,6 +4,8 @@ import '../data/ticket_database.dart';
 import 'seat_map_layout.dart';
 import 'seat_map_painter.dart';
 import 'seat_legend.dart';
+import 'tour_header.dart';
+import 'ticket_policy.dart';
 
 /// Seat map of one city, with a city selector at the bottom.
 class SeatMapScreen extends StatefulWidget {
@@ -18,9 +20,9 @@ class SeatMapScreen extends StatefulWidget {
 class _SeatMapScreenState extends State<SeatMapScreen> {
   // Ids match the CITY table in seed.sql.
   static const _cities = [
-    (id: 79, name: 'Hồ Chí Minh'),
-    (id: 1, name: 'Hà Nội'),
-    (id: 48, name: 'Đà Nẵng'),
+    (id: 79, name: 'Hồ Chí Minh', showTime: '17:00 28/11'),
+    (id: 1, name: 'Hà Nội', showTime: '17:00 05/12'),
+    (id: 48, name: 'Đà Nẵng', showTime: '17:00 12/12'),
   ];
 
   var _selected = 0;
@@ -40,21 +42,13 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final city = _cities[_selected];
     return Scaffold(
-      appBar: AppBar(title: Text(_cities[_selected].name)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Expanded(
-                child: FutureBuilder(future: _layout, builder: _buildMap),
-              ),
-              const SizedBox(height: 12),
-              const SeatLegend(),
-            ],
-          ),
-        ),
+      body: Column(
+        children: [
+          TourHeader(venue: '${city.name} (${city.showTime})'),
+          Expanded(child: _buildContent()),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selected,
@@ -69,6 +63,34 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
       ),
     );
   }
+
+  /// Map and policy: stacked in portrait, side by side in landscape.
+  Widget _buildContent() {
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Flex(
+        direction: isLandscape ? Axis.horizontal : Axis.vertical,
+        spacing: 16,
+        children: [
+          Expanded(flex: 3, child: _buildMapWithLegend()),
+          const Expanded(flex: 2, child: TicketPolicy()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMapWithLegend() => Column(
+    children: [
+      Expanded(
+        child: FutureBuilder(future: _layout, builder: _buildMap),
+      ),
+      const SizedBox(height: 8),
+      const SeatLegend(),
+    ],
+  );
 
   Widget _buildMap(
     BuildContext context,

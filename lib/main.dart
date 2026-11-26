@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/ticket_database.dart';
 import 'ui/seat_map_screen.dart';
+import 'ui/app_theme.dart';
 
 Future<void> main() async {
   // Required to use plugins and assets before runApp.
@@ -19,7 +20,7 @@ class TicketBookerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Ticket Booker',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      theme: AppTheme.dark,
       home: SeatMapScreen(database: database),
     );
   }

@@ -4,7 +4,7 @@ import '../models/seat.dart';
 
 /// Colors shared by the map and its legend.
 abstract final class SeatColors {
-  static const booked = Color(0xFFBDBDBD);
+  static const booked = Color(0xFF57534E);
   static const locked = Colors.red;
 
   /// Color of an available ticket.

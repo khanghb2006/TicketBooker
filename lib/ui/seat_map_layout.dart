@@ -34,19 +34,15 @@ class SeatMapLayout {
   /// Text and center point of each fixed label.
   static const labels = [
     ('SÂN KHẤU', Offset(456, 50)),
-    ('VIP', Offset(456, 120)),
-    ('STANDING', Offset(456, 370)),
-    ('SITTING', Offset(96, 420)),
-    ('SITTING', Offset(816, 420)),
+    ('VÉ VIP', Offset(456, 120)),
+    ('VÉ ĐỨNG', Offset(456, 370)),
+    ('VÉ NGỒI', Offset(96, 420)),
+    ('VÉ NGỒI', Offset(816, 420)),
   ];
 
-  /// Center of the first ticket counter line, and the space between lines.
-  static const firstCounter = Offset(456, 720);
-  static const counterSpacing = 45.0;
-
   // Each zone is as wide as one half of the VIP block.
-  static const _leftZone = Rect.fromLTWH(240, 400, 192, 280);
-  static const _rightZone = Rect.fromLTWH(480, 400, 192, 280);
+  static const _leftZone = Rect.fromLTWH(240, 400, 192, 392);
+  static const _rightZone = Rect.fromLTWH(480, 400, 192, 392);
 
   /// Seats that have their own position (VIP and sitting).
   final List<Seat> seats;

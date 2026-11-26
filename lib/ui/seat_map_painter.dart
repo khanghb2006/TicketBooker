@@ -15,6 +15,10 @@ class SeatMapPainter extends CustomPainter {
   static const _corner = Radius.circular(6);
   static const _fontSize = 28.0;
   static const _zoneFontSize = 72.0;
+  static const _counterFontSize = 40.0;
+
+  // Distance from the zone center to the letter and to the counter
+  static const _zoneTextGap = 35.0;
 
   // Paints are created once and reused on every frame.
   static final _stagePaint = Paint()..color = Colors.blueGrey.shade200;
@@ -32,14 +36,14 @@ class SeatMapPainter extends CustomPainter {
   late final List<(TextPainter, Offset)> _texts = [
     for (final (text, center) in SeatMapLayout.labels)
       (_textPainter(text), center),
-    for (final (i, zone) in layout.zones.indexed) ...[
-      (_textPainter(zone.name, _zoneFontSize), zone.area.center),
+    for (final zone in layout.zones) ...[
       (
-        _textPainter('Bên ${zone.name}: ${zone.available}/${zone.total}'),
-        SeatMapLayout.firstCounter.translate(
-          0,
-          i * SeatMapLayout.counterSpacing,
-        ),
+        _textPainter(zone.name, _zoneFontSize),
+        zone.area.center.translate(0, -_zoneTextGap),
+      ),
+      (
+        _textPainter('${zone.available}/${zone.total}', _counterFontSize),
+        zone.area.center.translate(0, _zoneTextGap),
       ),
     ],
   ];
@@ -49,7 +53,7 @@ class SeatMapPainter extends CustomPainter {
         text: TextSpan(
           text: text,
           style: TextStyle(
-            color: Colors.black87,
+            color: Colors.white,
             fontSize: size,
             fontWeight: FontWeight.bold,
           ),

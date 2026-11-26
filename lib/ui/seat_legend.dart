@@ -1,0 +1,43 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/seat.dart';
+import 'seat_colors.dart';
+
+/// Explains what each color on the map means.
+class SeatLegend extends StatelessWidget {
+  const SeatLegend({super.key});
+
+  static const _boxSize = 16.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 16,
+      runSpacing: 8,
+      children: [
+        _filled('VIP còn', SeatColors.available(TicketType.vip)),
+        _filled('Sitting còn', SeatColors.available(TicketType.seated)),
+        _filled('Đứng còn', SeatColors.available(TicketType.standing)),
+        _filled('Hết / đã đặt', SeatColors.booked),
+        _item(
+          'Đang bị khóa',
+          BoxDecoration(border: Border.all(color: SeatColors.locked, width: 2)),
+        ),
+      ],
+    );
+  }
+
+  Widget _filled(String label, Color color) =>
+      _item(label, BoxDecoration(color: color));
+
+  /// One color sample followed by its meaning.
+  Widget _item(String label, BoxDecoration decoration) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(width: _boxSize, height: _boxSize, decoration: decoration),
+      const SizedBox(width: 6),
+      Text(label),
+    ],
+  );
+}

@@ -29,7 +29,7 @@ void main() {
         for (final zone in layout.zones) zone.area,
       ];
 
-      expect(layout.seatRects.length, 150);
+      expect(layout.seatRects.length, 200);
       for (var i = 0; i < rects.length; i++) {
         expect(map.expandToInclude(rects[i]), map, reason: '${rects[i]}');
         expect(rects.skip(i + 1).any(rects[i].overlaps), isFalse);

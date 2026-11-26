@@ -138,7 +138,7 @@ END;
 
 -- ========== LOCK RULES ==========
 
--- Only free seats can be locked, at most 2 locks per customer per city.
+-- Only free seats can be locked, at most 5 locks per customer per city.
 CREATE TRIGGER SEAT_LOCK_CHECK BEFORE INSERT ON SEAT_LOCK
 BEGIN
   SELECT RAISE(ABORT, 'seat not available')
@@ -150,7 +150,7 @@ BEGIN
     JOIN SEAT s ON s.Id = l.SeatId
     WHERE l.CustomerId = NEW.CustomerId
       AND s.CityId = (SELECT CityId FROM SEAT WHERE Id = NEW.SeatId)
-  ) >= 2;
+  ) >= 5;
 END;
 
 -- A new lock marks the seat as locked.

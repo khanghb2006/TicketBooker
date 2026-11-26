@@ -14,9 +14,11 @@ Một ứng dụng di động dùng để chọn chỗ và đặt vé cho tour d
 |---|---|---|
 | Vé VIP | VIP | Các hàng ghế gần sân khấu nhất, giá cao nhất. |
 | Vé ngồi | Standard | Các hàng ghế ở khu giữa và phía sau, giá trung bình. |
-| Vé đứng | Standing | Khu đứng chia thành nhiều ô nhỏ, mỗi ô là một chỗ đứng, giá thấp nhất. |
+| Vé đứng | Standing | Hai khu đứng A và B, mỗi khu là một khối liền, giá thấp nhất. |
 
-Khu vé đứng không có ghế thật, nên mỗi ô vuông trong lưới được coi là một chỗ đứng. Làm như vậy để khu đứng cũng là các đối tượng riêng biệt có thể chạm chọn, và để tổng số đối tượng đạt đủ mức đề yêu cầu.
+Khu vé đứng không có ghế nên không chia ô. Mỗi khu A, B là một đối tượng có thể chạm chọn, hiện số vé còn lại trên tổng số vé, và chuyển sang màu xám khi hết vé.
+
+Mỗi tài khoản được mua tối đa năm vé cho mỗi thành phố.
 
 ## 3. Ba thành phố
 
@@ -75,7 +77,7 @@ Nút "Đặt vé" nếu có chỉ cần chuyển các chỗ đang chọn sang tr
 
 | Tiêu chí | Cách ý tưởng đáp ứng |
 |---|---|
-| Có từ 150 đến 250 đối tượng trên một Canvas, có phân khu, lưới và nhãn (25%) | Khoảng 200 chỗ, chia ba khu VIP, ngồi, đứng, có sân khấu và nhãn từng khu. |
+| Có từ 150 đến 250 đối tượng trên một Canvas, có phân khu, lưới và nhãn (25%) | 202 đối tượng (200 ghế và 2 khu đứng), chia ba hạng VIP, ngồi, đứng, có sân khấu và nhãn từng khu. |
 | Pan có giới hạn, Pinch-to-Zoom đúng tâm và có giới hạn, hit-testing đúng sau Pan và Zoom (25%) | Tự xử lý chuyển đổi giữa tọa độ màn hình và tọa độ sơ đồ. |
 | Có chú thích, bộ lọc, Reset View, Bottom Sheet thu gọn và mở rộng, đồng bộ hai chiều (20%) | Đủ năm phần đó, theo mô tả ở mục 5 và mục 6. |
 | Tách dữ liệu, trạng thái và lớp vẽ, giữ trạng thái khi xoay, giao diện chạy được cả dọc và ngang (15%) | Dữ liệu chỗ ngồi, trạng thái chọn và phần vẽ nằm ở ba lớp riêng. |

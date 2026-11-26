@@ -7,10 +7,10 @@ INSERT INTO CITY (Id, Name, Code) VALUES
 
 INSERT INTO TICKET_TYPE (Id, Name, Price, Row, Col) VALUES
   (1, 'Vé VIP',  900000, 5,    10),
-  (2, 'Vé ngồi', 750000, 10,   10),
+  (2, 'Vé ngồi', 750000, 15,   10),
   (3, 'Vé đứng', 650000, NULL, NULL);
 
--- Seated zones: 50 VIP + 100 seated = 150 seats per city.
+-- Seated zones: 50 VIP + 150 seated = 200 seats per city.
 -- Grid step is 40. Gap splits each row in two halves: a narrow aisle for VIP,
 -- a wide one for seated so its halves sit on both sides of the stage.
 WITH RECURSIVE
@@ -52,7 +52,8 @@ FROM CITY c
 CROSS JOIN num n
 ORDER BY c.Id, n.i;
 
--- A few seats held by other guests; the triggers set them to 'Locked'.
-INSERT INTO SEAT_LOCK (SeatId, CustomerId)
-SELECT Id, 'guest-' || Id FROM SEAT
+-- Seats held by other guests; the triggers set them to 'Locked'.
+-- LockedAt 4102444800 (year 2100) keeps these mock locks from expiring.
+INSERT INTO SEAT_LOCK (SeatId, CustomerId, LockedAt)
+SELECT Id, 'guest-' || Id, 4102444800 FROM SEAT
 WHERE Status = 'Available' AND Id % 23 = 0;

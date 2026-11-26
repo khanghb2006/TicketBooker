@@ -36,8 +36,8 @@ class SeatMapLayout {
     ('SÂN KHẤU', Offset(456, 50)),
     ('VÉ VIP', Offset(456, 120)),
     ('VÉ ĐỨNG', Offset(456, 370)),
-    ('VÉ NGỒI', Offset(96, 420)),
-    ('VÉ NGỒI', Offset(816, 420)),
+    ('VÉ NGỒI', Offset(96, 620)),
+    ('VÉ NGỒI', Offset(816, 620)),
   ];
 
   // Each zone is as wide as one half of the VIP block.

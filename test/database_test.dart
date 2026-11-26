@@ -56,7 +56,7 @@ void main() {
   // ---------- Tests ----------
 
   group('seed data', () {
-    test('each city has 50 VIP, 100 seated, 100 standing tickets', () async {
+    test('each city has 50 VIP, 150 seated, 100 standing tickets', () async {
       for (final city in [hcm, hanoi, daNang]) {
         final seats = await db.seats(city);
         final standing = seats.where((s) => s.type == TicketType.standing);
@@ -67,8 +67,8 @@ void main() {
         expect(standing.length, 100);
         expect(standing.every((s) => s.x == null && s.y == null), isTrue);
         expect(seats.where((s) => s.type == TicketType.vip).length, 50);
-        expect(seated.length, 150); // VIP + seated
-        expect(positions.length, 150); // no overlapping seats
+        expect(seated.length, 200); // VIP + seated
+        expect(positions.length, 200); // no overlapping seats
         expect(statuses, SeatStatus.values.toSet());
       }
     });
@@ -124,12 +124,13 @@ void main() {
       await expectRejected(lockSeat(seat, 'other'));
     });
 
-    test('allows max 2 seats per customer per city', () async {
+    test('allows max 5 seats per customer per city', () async {
       final free = await availableSeats(hcm);
-      await lockSeat(free[0], 'me');
-      await lockSeat(free[1], 'me');
+      for (final seat in free.take(5)) {
+        await lockSeat(seat, 'me');
+      }
 
-      await expectRejected(lockSeat(free[2], 'me'));
+      await expectRejected(lockSeat(free[5], 'me'));
       // Another city has its own limit.
       await lockSeat((await availableSeats(hanoi)).first, 'me');
     });
@@ -145,9 +146,13 @@ void main() {
       );
       expect(await statusOf(seat), SeatStatus.available);
 
-      // The old lock still counts, so only one more lock is allowed.
+      // The old lock still counts, so only four more locks are allowed.
       await lockSeat(seat, 'me');
-      await expectRejected(lockSeat((await availableSeats(hcm)).first, 'me'));
+      final free = await availableSeats(hcm);
+      for (final other in free.take(3)) {
+        await lockSeat(other, 'me');
+      }
+      await expectRejected(lockSeat(free[3], 'me'));
     });
   });
 }

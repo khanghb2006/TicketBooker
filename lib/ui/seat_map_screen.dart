@@ -43,12 +43,21 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   @override
   Widget build(BuildContext context) {
     final city = _cities[_selected];
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     return Scaffold(
-      body: Column(
-        children: [
-          TourHeader(venue: '${city.name} (${city.showTime})'),
-          Expanded(child: _buildContent()),
-        ],
+      body: SafeArea(
+        // In portrait the header draws behind the status bar itself.
+        top: isLandscape,
+        bottom: false,
+        child: Column(
+          children: [
+            // Landscape is short: the map gets the header's space.
+            if (!isLandscape)
+              TourHeader(venue: '${city.name} (${city.showTime})'),
+            Expanded(child: _buildContent(isLandscape)),
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selected,
@@ -65,10 +74,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   }
 
   /// Map and policy: stacked in portrait, side by side in landscape.
-  Widget _buildContent() {
-    final isLandscape =
-        MediaQuery.orientationOf(context) == Orientation.landscape;
-
+  Widget _buildContent(bool isLandscape) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Flex(

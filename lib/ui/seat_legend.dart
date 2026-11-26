@@ -17,7 +17,7 @@ class SeatLegend extends StatelessWidget {
       runSpacing: 8,
       children: [
         _filled('VIP còn', SeatColors.available(TicketType.vip)),
-        _filled('Sitting còn', SeatColors.available(TicketType.seated)),
+        _filled('Ngồi còn', SeatColors.available(TicketType.seated)),
         _filled('Đứng còn', SeatColors.available(TicketType.standing)),
         _filled('Hết / đã đặt', SeatColors.booked),
         _item(

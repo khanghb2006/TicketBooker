@@ -66,6 +66,21 @@ class SeatMapLayout {
   StandingZone? zoneAt(Offset point) =>
       zones.where((zone) => zone.area.contains(point)).firstOrNull;
 
+  /// Where [ticket] is drawn: its own seat, or its whole standing zone.
+  Rect areaOf(Seat ticket) => ticket.type == TicketType.standing
+      ? _zoneOf(ticket).area
+      : _seatRect(ticket);
+
+  /// Name shown in the cart; the database id is the ticket code.
+  String nameOf(Seat ticket) => switch (ticket.type) {
+    TicketType.vip => 'Ghế VIP #${ticket.id}',
+    TicketType.seated => 'Ghế ngồi #${ticket.id}',
+    TicketType.standing => 'Vé đứng khu ${_zoneOf(ticket).name} #${ticket.id}',
+  };
+
+  StandingZone _zoneOf(Seat ticket) =>
+      zones.firstWhere((zone) => zone.tickets.any((t) => t.id == ticket.id));
+
   static Rect _seatRect(Seat seat) =>
       Offset(seat.x!, seat.y!) & const Size.square(Seat.size);
 

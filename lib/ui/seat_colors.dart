@@ -8,6 +8,7 @@ abstract final class SeatColors {
   static const locked = Colors.red;
   static const selected = Colors.pinkAccent;
   static const selectedBorder = Colors.white;
+  static const focused = Colors.yellowAccent;
 
   /// Color of an available ticket.
   static Color available(TicketType type) => switch (type) {

@@ -38,6 +38,10 @@ class SeatMapPainter extends CustomPainter {
     ..color = SeatColors.selectedBorder
     ..style = PaintingStyle.stroke
     ..strokeWidth = 4;
+  static final _focusPaint = Paint()
+    ..color = SeatColors.focused
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 6;
   static final _availablePaints = {
     for (final type in TicketType.values)
       type: Paint()..color = SeatColors.available(type),
@@ -87,6 +91,7 @@ class SeatMapPainter extends CustomPainter {
     _drawBox(canvas, SeatMapLayout.stage, _stagePaint);
     _drawSeats(canvas);
     _drawZones(canvas);
+    _drawFocus(canvas);
     _drawTexts(canvas); // last, so text stays on top
   }
 
@@ -142,6 +147,13 @@ class SeatMapPainter extends CustomPainter {
       ),
     );
     _drawText(canvas, _badgeTexts[count - 1], center);
+  }
+
+  /// Rings the ticket picked in the cart.
+  void _drawFocus(Canvas canvas) {
+    final ticket = selection.focused;
+    if (ticket == null) return;
+    _drawBox(canvas, layout.areaOf(ticket).inflate(6), _focusPaint);
   }
 
   void _drawBox(Canvas canvas, Rect rect, Paint paint) =>

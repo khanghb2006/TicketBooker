@@ -26,6 +26,12 @@ class SeatLegend extends StatelessWidget {
             border: Border.all(color: SeatColors.selectedBorder, width: 2),
           ),
         ),
+        _item(
+          'Đang xem',
+          BoxDecoration(
+            border: Border.all(color: SeatColors.focused, width: 3),
+          ),
+        ),
         _filled('Hết / đã đặt', SeatColors.booked),
         _item(
           'Đang bị khóa',

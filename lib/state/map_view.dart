@@ -3,6 +3,9 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+/// Which map point is in the middle of the screen, and how far it is zoomed.
+typedef MapCamera = ({Offset center, double zoom});
+
 /// Camera of the map: how far it is zoomed and which map point is centered.
 class MapView extends ChangeNotifier {
   MapView(this.mapSize) : _center = mapSize.center(Offset.zero);
@@ -20,6 +23,11 @@ class MapView extends ChangeNotifier {
   Offset _anchor = Offset.zero; // map point under the fingers
 
   double get zoom => _zoom;
+  MapCamera get camera => (center: _center, zoom: _zoom);
+
+  /// The default camera: the whole map.
+  MapCamera get homeCamera =>
+      (center: mapSize.center(Offset.zero), zoom: minZoom);
 
   /// Screen pixels per map unit.
   double scaleFor(Size viewport) =>
@@ -50,6 +58,13 @@ class MapView extends ChangeNotifier {
   void focusOn(Offset point, double zoom) {
     _zoom = clampDouble(zoom, minZoom, maxZoom);
     _center = _onMap(point);
+    notifyListeners();
+  }
+
+  /// Places the camera [t] (0 to 1) of the way from [from] to [to].
+  void moveBetween(MapCamera from, MapCamera to, double t) {
+    _center = Offset.lerp(from.center, to.center, t)!;
+    _zoom = lerpDouble(from.zoom, to.zoom, t)!;
     notifyListeners();
   }
 

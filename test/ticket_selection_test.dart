@@ -55,6 +55,18 @@ void main() {
     expect(selection.countIn(zone), 1);
   });
 
+  test('focus only follows a selected ticket', () {
+    selection.focus(seat(1));
+    expect(selection.focused, isNull);
+
+    selection
+      ..toggle(seat(1))
+      ..focus(seat(1))
+      ..remove(seat(1));
+    expect(selection.focused, isNull);
+    expect(selection.total, 0);
+  });
+
   test('clear notifies listeners only when something changes', () {
     var changes = 0;
     selection.addListener(() => changes++);

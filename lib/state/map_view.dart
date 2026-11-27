@@ -42,12 +42,20 @@ class MapView extends ChangeNotifier {
   void updateGesture(Offset focal, double pinch, Size viewport) {
     _zoom = clampDouble(_startZoom * pinch, minZoom, maxZoom);
     final fromMiddle = focal - viewport.center(Offset.zero);
-    final center = _anchor - fromMiddle / scaleFor(viewport);
-    // The screen middle stays on the map, so the map can never be lost.
-    _center = Offset(
-      clampDouble(center.dx, 0, mapSize.width),
-      clampDouble(center.dy, 0, mapSize.height),
-    );
+    _center = _onMap(_anchor - fromMiddle / scaleFor(viewport));
     notifyListeners();
   }
+
+  /// Puts [point] (map units) in the middle of the screen.
+  void focusOn(Offset point, double zoom) {
+    _zoom = clampDouble(zoom, minZoom, maxZoom);
+    _center = _onMap(point);
+    notifyListeners();
+  }
+
+  /// The screen middle stays on the map, so the map can never be lost.
+  Offset _onMap(Offset center) => Offset(
+    clampDouble(center.dx, 0, mapSize.width),
+    clampDouble(center.dy, 0, mapSize.height),
+  );
 }

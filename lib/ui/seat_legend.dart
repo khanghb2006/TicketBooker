@@ -19,6 +19,13 @@ class SeatLegend extends StatelessWidget {
         _filled('VIP còn', SeatColors.available(TicketType.vip)),
         _filled('Ngồi còn', SeatColors.available(TicketType.seated)),
         _filled('Đứng còn', SeatColors.available(TicketType.standing)),
+        _item(
+          'Đang chọn',
+          BoxDecoration(
+            color: SeatColors.selected,
+            border: Border.all(color: SeatColors.selectedBorder, width: 2),
+          ),
+        ),
         _filled('Hết / đã đặt', SeatColors.booked),
         _item(
           'Đang bị khóa',

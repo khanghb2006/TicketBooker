@@ -1,15 +1,15 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../models/seat.dart';
 import 'seat_colors.dart';
 import 'seat_map_layout.dart';
+import '../state/map_view.dart';
 
 /// Draws the whole venue on a single canvas.
 class SeatMapPainter extends CustomPainter {
-  SeatMapPainter(this.layout);
+  SeatMapPainter(this.layout, this.view) : super(repaint: view);
 
+  final MapView view;
   final SeatMapLayout layout;
 
   static const _corner = Radius.circular(6);
@@ -63,22 +63,19 @@ class SeatMapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _fitMap(canvas, size);
+    _applyView(canvas, size);
     _drawBox(canvas, SeatMapLayout.stage, _stagePaint);
     _drawSeats(canvas);
     _drawZones(canvas);
     _drawTexts(canvas); // last, so text stays on top
   }
 
-  /// Scales the map to fit [size] and centers it.
-  void _fitMap(Canvas canvas, Size size) {
-    const map = SeatMapLayout.size;
-    final scale = min(size.width / map.width, size.height / map.height);
-    canvas.translate(
-      (size.width - map.width * scale) / 2,
-      (size.height - map.height * scale) / 2,
-    );
-    canvas.scale(scale);
+  /// Moves the canvas into map units, as seen by [view].
+  void _applyView(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size); // never draw over other widgets
+    final origin = view.toScreen(Offset.zero, size);
+    canvas.translate(origin.dx, origin.dy);
+    canvas.scale(view.scaleFor(size));
   }
 
   void _drawSeats(Canvas canvas) {
@@ -114,5 +111,5 @@ class SeatMapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(SeatMapPainter oldDelegate) =>
-      oldDelegate.layout != layout;
+      oldDelegate.layout != layout || oldDelegate.view != view;
 }

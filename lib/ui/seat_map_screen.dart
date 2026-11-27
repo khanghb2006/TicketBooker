@@ -6,6 +6,7 @@ import 'seat_map_painter.dart';
 import 'seat_legend.dart';
 import 'tour_header.dart';
 import 'ticket_policy.dart';
+import '../state/map_view.dart';
 
 /// Seat map of one city, with a city selector at the bottom.
 class SeatMapScreen extends StatefulWidget {
@@ -26,12 +27,19 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   ];
 
   var _selected = 0;
+  final _view = MapView(SeatMapLayout.size);
 
   // Kept in state so rebuilding the UI does not query the database again.
   late Future<SeatMapLayout> _layout = _loadLayout();
 
   Future<SeatMapLayout> _loadLayout() async =>
       SeatMapLayout(await widget.database.seats(_cities[_selected].id));
+
+  @override
+  void dispose() {
+    _view.dispose();
+    super.dispose();
+  }
 
   void _selectCity(int index) {
     setState(() {
@@ -109,6 +117,26 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
     if (layout == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    return CustomPaint(size: Size.infinite, painter: SeatMapPainter(layout));
+    return _buildGestures(layout);
   }
+
+  /// One finger pans, two fingers pinch: both arrive as scale gestures.
+  Widget _buildGestures(SeatMapLayout layout) => LayoutBuilder(
+    builder: (context, constraints) {
+      final viewport = constraints.biggest;
+      return GestureDetector(
+        onScaleStart: (details) =>
+            _view.startGesture(details.localFocalPoint, viewport),
+        onScaleUpdate: (details) => _view.updateGesture(
+          details.localFocalPoint,
+          details.scale,
+          viewport,
+        ),
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: SeatMapPainter(layout, _view),
+        ),
+      );
+    },
+  );
 }

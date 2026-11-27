@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/ticket_database.dart';
-import 'seat_map_layout.dart';
-import 'seat_map_painter.dart';
-import 'seat_legend.dart';
-import 'tour_header.dart';
-import 'ticket_policy.dart';
 import '../state/map_view.dart';
+import '../state/ticket_selection.dart';
+import 'seat_legend.dart';
+import 'seat_map.dart';
+import 'seat_map_layout.dart';
+import 'ticket_policy.dart';
+import 'tour_header.dart';
 
 /// Seat map of one city, with a city selector at the bottom.
 class SeatMapScreen extends StatefulWidget {
@@ -27,7 +28,10 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   ];
 
   var _selected = 0;
+
+  // Both live in the state, so they survive a screen rotation.
   final _view = MapView(SeatMapLayout.size);
+  final _selection = TicketSelection();
 
   // Kept in state so rebuilding the UI does not query the database again.
   late Future<SeatMapLayout> _layout = _loadLayout();
@@ -38,10 +42,13 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   @override
   void dispose() {
     _view.dispose();
+    _selection.dispose();
     super.dispose();
   }
 
   void _selectCity(int index) {
+    if (index == _selected) return;
+    _selection.clear(); // each city is a different show
     setState(() {
       _selected = index;
       _layout = _loadLayout();
@@ -99,7 +106,12 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   Widget _buildMapWithLegend() => Column(
     children: [
       Expanded(
-        child: FutureBuilder(future: _layout, builder: _buildMap),
+        child: FutureBuilder(
+          // A new city starts empty, so the old map cannot be tapped.
+          key: ValueKey(_selected),
+          future: _layout,
+          builder: _buildMap,
+        ),
       ),
       const SizedBox(height: 8),
       const SeatLegend(),
@@ -117,26 +129,6 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
     if (layout == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    return _buildGestures(layout);
+    return SeatMap(layout: layout, view: _view, selection: _selection);
   }
-
-  /// One finger pans, two fingers pinch: both arrive as scale gestures.
-  Widget _buildGestures(SeatMapLayout layout) => LayoutBuilder(
-    builder: (context, constraints) {
-      final viewport = constraints.biggest;
-      return GestureDetector(
-        onScaleStart: (details) =>
-            _view.startGesture(details.localFocalPoint, viewport),
-        onScaleUpdate: (details) => _view.updateGesture(
-          details.localFocalPoint,
-          details.scale,
-          viewport,
-        ),
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: SeatMapPainter(layout, _view),
-        ),
-      );
-    },
-  );
 }

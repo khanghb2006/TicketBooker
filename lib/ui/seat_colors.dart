@@ -6,6 +6,8 @@ import '../models/seat.dart';
 abstract final class SeatColors {
   static const booked = Color(0xFF57534E);
   static const locked = Colors.red;
+  static const selected = Colors.pinkAccent;
+  static const selectedBorder = Colors.white;
 
   /// Color of an available ticket.
   static Color available(TicketType type) => switch (type) {

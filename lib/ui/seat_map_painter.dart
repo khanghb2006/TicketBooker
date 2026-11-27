@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/seat.dart';
+import '../state/map_view.dart';
+import '../state/ticket_selection.dart';
 import 'seat_colors.dart';
 import 'seat_map_layout.dart';
-import '../state/map_view.dart';
 
 /// Draws the whole venue on a single canvas.
 class SeatMapPainter extends CustomPainter {
-  SeatMapPainter(this.layout, this.view) : super(repaint: view);
+  /// Repaints when [view] or [selection] changes, without rebuilding widgets.
+  SeatMapPainter(this.layout, this.view, this.selection)
+    : super(repaint: Listenable.merge([view, selection]));
 
-  final MapView view;
   final SeatMapLayout layout;
+  final MapView view;
+  final TicketSelection selection;
 
   static const _corner = Radius.circular(6);
   static const _fontSize = 28.0;
@@ -19,12 +23,19 @@ class SeatMapPainter extends CustomPainter {
 
   // Distance from the zone center to the letter and to the counter
   static const _zoneTextGap = 35.0;
+  static const _badgeGap = 110.0;
+  static const _badgeSize = Size(160, 60);
 
   // Paints are created once and reused on every frame.
   static final _stagePaint = Paint()..color = Colors.blueGrey.shade200;
   static final _bookedPaint = Paint()..color = SeatColors.booked;
   static final _lockedPaint = Paint()
     ..color = SeatColors.locked
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4;
+  static final _selectedPaint = Paint()..color = SeatColors.selected;
+  static final _selectedBorderPaint = Paint()
+    ..color = SeatColors.selectedBorder
     ..style = PaintingStyle.stroke
     ..strokeWidth = 4;
   static final _availablePaints = {
@@ -42,10 +53,19 @@ class SeatMapPainter extends CustomPainter {
         zone.area.center.translate(0, -_zoneTextGap),
       ),
       (
-        _textPainter('${zone.available}/${zone.total}', _counterFontSize),
+        _textPainter(
+          '${zone.available}/${zone.tickets.length}',
+          _counterFontSize,
+        ),
         zone.area.center.translate(0, _zoneTextGap),
       ),
     ],
+  ];
+
+  // One text per possible count, so paint() never has to lay text out.
+  late final List<TextPainter> _badgeTexts = [
+    for (var n = 1; n <= TicketSelection.maxTickets; n++)
+      _textPainter('Chọn $n', _counterFontSize),
   ];
 
   static TextPainter _textPainter(String text, [double size = _fontSize]) =>
@@ -80,18 +100,48 @@ class SeatMapPainter extends CustomPainter {
 
   void _drawSeats(Canvas canvas) {
     for (var i = 0; i < layout.seats.length; i++) {
-      _drawBox(canvas, layout.seatRects[i], _paintFor(layout.seats[i]));
+      final seat = layout.seats[i];
+      final rect = layout.seatRects[i];
+      if (selection.contains(seat)) {
+        _drawSelected(canvas, rect);
+      } else {
+        _drawBox(canvas, rect, _paintFor(seat));
+      }
     }
   }
 
-  /// A zone turns grey when it is sold out.
+  void _drawSelected(Canvas canvas, Rect rect) {
+    _drawBox(canvas, rect, _selectedPaint);
+    _drawBox(canvas, rect, _selectedBorderPaint);
+  }
+
+  /// A zone turns grey when sold out and shows the chosen count.
   void _drawZones(Canvas canvas) {
     for (final zone in layout.zones) {
       final paint = zone.available > 0
           ? _availablePaints[TicketType.standing]!
           : _bookedPaint;
       _drawBox(canvas, zone.area, paint);
+      _drawBadge(canvas, zone);
     }
+  }
+
+  /// Outlines a zone that has selected tickets.
+  void _drawBadge(Canvas canvas, StandingZone zone) {
+    final count = selection.countIn(zone.tickets);
+    if (count == 0) return;
+
+    final center = zone.area.center.translate(0, _badgeGap);
+    _drawBox(canvas, zone.area, _selectedBorderPaint);
+    _drawSelected(
+      canvas,
+      Rect.fromCenter(
+        center: center,
+        width: _badgeSize.width,
+        height: _badgeSize.height,
+      ),
+    );
+    _drawText(canvas, _badgeTexts[count - 1], center);
   }
 
   void _drawBox(Canvas canvas, Rect rect, Paint paint) =>
@@ -99,9 +149,12 @@ class SeatMapPainter extends CustomPainter {
 
   void _drawTexts(Canvas canvas) {
     for (final (text, center) in _texts) {
-      text.paint(canvas, center - text.size.center(Offset.zero));
+      _drawText(canvas, text, center);
     }
   }
+
+  void _drawText(Canvas canvas, TextPainter text, Offset center) =>
+      text.paint(canvas, center - text.size.center(Offset.zero));
 
   Paint _paintFor(Seat seat) => switch (seat.status) {
     SeatStatus.available => _availablePaints[seat.type]!,
@@ -111,5 +164,7 @@ class SeatMapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(SeatMapPainter oldDelegate) =>
-      oldDelegate.layout != layout || oldDelegate.view != view;
+      oldDelegate.layout != layout ||
+      oldDelegate.view != view ||
+      oldDelegate.selection != selection;
 }

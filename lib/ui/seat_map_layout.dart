@@ -3,7 +3,12 @@ import 'dart:ui';
 import '../models/seat.dart';
 
 /// A standing area, drawn as one block instead of single seats.
-typedef StandingZone = ({String name, Rect area, int available, int total});
+typedef StandingZone = ({
+  String name,
+  Rect area,
+  List<Seat> tickets,
+  int available,
+});
 
 /// Where everything sits on the map, in map units (not screen pixels).
 class SeatMapLayout {
@@ -52,13 +57,22 @@ class SeatMapLayout {
 
   final List<StandingZone> zones;
 
+  /// Hit test: the seat drawn at [point] (map units), if any.
+  Seat? seatAt(Offset point) {
+    final index = seatRects.indexWhere((rect) => rect.contains(point));
+    return index < 0 ? null : seats[index];
+  }
+
+  StandingZone? zoneAt(Offset point) =>
+      zones.where((zone) => zone.area.contains(point)).firstOrNull;
+
   static Rect _seatRect(Seat seat) =>
       Offset(seat.x!, seat.y!) & const Size.square(Seat.size);
 
   static StandingZone _zone(String name, Rect area, Iterable<Seat> tickets) => (
     name: name,
     area: area,
+    tickets: List.unmodifiable(tickets),
     available: tickets.where((t) => t.status == SeatStatus.available).length,
-    total: tickets.length,
   );
 }

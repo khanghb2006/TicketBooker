@@ -7,6 +7,7 @@ import 'seat_legend.dart';
 import 'seat_map.dart';
 import 'seat_map_layout.dart';
 import 'ticket_policy.dart';
+import 'ticket_sheet.dart';
 import 'tour_header.dart';
 
 /// Seat map of one city, with a city selector at the bottom.
@@ -70,7 +71,15 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
             // Landscape is short: the map gets the header's space.
             if (!isLandscape)
               TourHeader(venue: '${city.name} (${city.showTime})'),
-            Expanded(child: _buildContent(isLandscape)),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildContent(isLandscape),
+                  _buildSheet(isLandscape),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -97,11 +106,36 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
         spacing: 16,
         children: [
           Expanded(flex: 3, child: _buildMapWithLegend()),
-          const Expanded(flex: 2, child: TicketPolicy()),
+          const Expanded(
+            flex: 2,
+            child: TicketPolicy(bottomInset: TicketSheet.collapsedHeight),
+          ),
         ],
       ),
     );
   }
+
+  /// The cart floats over the content. In landscape it only covers the policy
+  /// side, so the map stays fully visible.
+  Widget _buildSheet(bool isLandscape) => FractionallySizedBox(
+    alignment: Alignment.centerRight,
+    widthFactor: isLandscape ? 0.4 : 1,
+    child: FutureBuilder(
+      key: ValueKey(_selected),
+      future: _layout,
+      builder: (context, snapshot) {
+        final layout = snapshot.data;
+        if (layout == null) return const SizedBox.shrink();
+        return TicketSheet(
+          key: ValueKey(isLandscape), // starts collapsed after a rotation
+          layout: layout,
+          view: _view,
+          selection: _selection,
+          maxSize: isLandscape ? 1 : 0.6,
+        );
+      },
+    ),
+  );
 
   Widget _buildMapWithLegend() => Column(
     children: [

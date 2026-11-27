@@ -4,7 +4,10 @@ import 'app_theme.dart';
 
 /// Scrollable list of ticket rules.
 class TicketPolicy extends StatelessWidget {
-  const TicketPolicy({super.key});
+  const TicketPolicy({super.key, this.bottomInset = 0});
+
+  /// Extra scroll space for whatever overlaps the end of the list.
+  final double bottomInset;
 
   static const _rules = [
     'Mỗi tài khoản được mua tối đa năm (5) Vé. Một (1) Mã Vé có giá trị '
@@ -21,7 +24,7 @@ class TicketPolicy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: EdgeInsets.zero,
+      padding: EdgeInsets.only(bottom: bottomInset),
       children: [
         const Text(
           'CHÍNH SÁCH',

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ticket_booker/models/seat.dart';
 import 'package:ticket_booker/state/map_view.dart';
+import 'package:ticket_booker/state/ticket_filter.dart';
 import 'package:ticket_booker/state/ticket_selection.dart';
 import 'package:ticket_booker/ui/seat_map.dart';
 import 'package:ticket_booker/ui/seat_map_layout.dart';
@@ -44,7 +45,12 @@ void main() {
   Future<void> pumpMap(WidgetTester tester) => tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: SeatMap(layout: layout, view: view, selection: selection),
+        body: SeatMap(
+          layout: layout,
+          view: view,
+          selection: selection,
+          filter: TicketFilter(),
+        ),
       ),
     ),
   );

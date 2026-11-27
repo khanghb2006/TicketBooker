@@ -2,19 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/seat.dart';
 import '../state/map_view.dart';
+import '../state/ticket_filter.dart';
 import '../state/ticket_selection.dart';
+import 'app_theme.dart';
 import 'seat_colors.dart';
 import 'seat_map_layout.dart';
 
 /// Draws the whole venue on a single canvas.
 class SeatMapPainter extends CustomPainter {
-  /// Repaints when [view] or [selection] changes, without rebuilding widgets.
-  SeatMapPainter(this.layout, this.view, this.selection)
-    : super(repaint: Listenable.merge([view, selection]));
+  /// Repaints when the camera, selection or filter changes, without
+  /// rebuilding widgets.
+  SeatMapPainter(this.layout, this.view, this.selection, this.filter)
+    : super(repaint: Listenable.merge([view, selection, filter]));
 
   final SeatMapLayout layout;
   final MapView view;
   final TicketSelection selection;
+  final TicketFilter filter;
 
   static const _corner = Radius.circular(6);
   static const _fontSize = 28.0;
@@ -42,6 +46,9 @@ class SeatMapPainter extends CustomPainter {
     ..color = SeatColors.focused
     ..style = PaintingStyle.stroke
     ..strokeWidth = 6;
+  // A veil of the background color fades whatever the filter excludes.
+  static final _dimPaint = Paint()
+    ..color = AppTheme.background.withValues(alpha: 0.82);
   static final _availablePaints = {
     for (final type in TicketType.values)
       type: Paint()..color = SeatColors.available(type),
@@ -91,8 +98,9 @@ class SeatMapPainter extends CustomPainter {
     _drawBox(canvas, SeatMapLayout.stage, _stagePaint);
     _drawSeats(canvas);
     _drawZones(canvas);
+    _drawTexts(canvas); // after the boxes, so text stays on top
+    _drawDimmed(canvas); // after the text, so a faded zone fades whole
     _drawFocus(canvas);
-    _drawTexts(canvas); // last, so text stays on top
   }
 
   /// Moves the canvas into map units, as seen by [view].
@@ -149,6 +157,23 @@ class SeatMapPainter extends CustomPainter {
     _drawText(canvas, _badgeTexts[count - 1], center);
   }
 
+  /// Fades seats that do not match, and zones without any matching ticket.
+  void _drawDimmed(Canvas canvas) {
+    if (!filter.isActive) return;
+    bool matches(Seat seat) => filter.matches(seat, selection);
+
+    for (var i = 0; i < layout.seats.length; i++) {
+      if (!matches(layout.seats[i])) _dim(canvas, layout.seatRects[i]);
+    }
+    for (final zone in layout.zones) {
+      if (!zone.tickets.any(matches)) _dim(canvas, zone.area);
+    }
+  }
+
+  // Slightly larger, to cover borders drawn on the edge.
+  void _dim(Canvas canvas, Rect rect) =>
+      _drawBox(canvas, rect.inflate(2), _dimPaint);
+
   /// Rings the ticket picked in the cart.
   void _drawFocus(Canvas canvas) {
     final ticket = selection.focused;
@@ -178,5 +203,6 @@ class SeatMapPainter extends CustomPainter {
   bool shouldRepaint(SeatMapPainter oldDelegate) =>
       oldDelegate.layout != layout ||
       oldDelegate.view != view ||
-      oldDelegate.selection != selection;
+      oldDelegate.selection != selection ||
+      oldDelegate.filter != filter;
 }

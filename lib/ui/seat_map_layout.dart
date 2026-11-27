@@ -57,6 +57,10 @@ class SeatMapLayout {
 
   final List<StandingZone> zones;
 
+  /// Every ticket on the map, seated and standing.
+  Iterable<Seat> get tickets =>
+      seats.followedBy(zones.expand((zone) => zone.tickets));
+
   /// Hit test: the seat drawn at [point] (map units), if any.
   Seat? seatAt(Offset point) {
     final index = seatRects.indexWhere((rect) => rect.contains(point));

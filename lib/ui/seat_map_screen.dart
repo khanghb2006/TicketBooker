@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/ticket_database.dart';
 import '../state/map_view.dart';
+import '../state/ticket_filter.dart';
 import '../state/ticket_selection.dart';
+import 'map_toolbar.dart';
 import 'seat_legend.dart';
 import 'seat_map.dart';
 import 'seat_map_layout.dart';
@@ -30,9 +32,10 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
 
   var _selected = 0;
 
-  // Both live in the state, so they survive a screen rotation.
+  // These live in the state, so they survive a screen rotation.
   final _view = MapView(SeatMapLayout.size);
   final _selection = TicketSelection();
+  final _filter = TicketFilter();
 
   // Kept in state so rebuilding the UI does not query the database again.
   late Future<SeatMapLayout> _layout = _loadLayout();
@@ -44,6 +47,7 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   void dispose() {
     _view.dispose();
     _selection.dispose();
+    _filter.dispose();
     super.dispose();
   }
 
@@ -105,10 +109,14 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
         direction: isLandscape ? Axis.horizontal : Axis.vertical,
         spacing: 16,
         children: [
-          Expanded(flex: 3, child: _buildMapWithLegend()),
-          const Expanded(
-            flex: 2,
-            child: TicketPolicy(bottomInset: TicketSheet.collapsedHeight),
+          // In portrait the toolbar takes height, so the map gets more of it.
+          Expanded(
+            flex: isLandscape ? 3 : 7,
+            child: _buildMapColumn(isLandscape),
+          ),
+          Expanded(
+            flex: isLandscape ? 2 : 3,
+            child: _buildSidePanel(isLandscape),
           ),
         ],
       ),
@@ -120,31 +128,29 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
   Widget _buildSheet(bool isLandscape) => FractionallySizedBox(
     alignment: Alignment.centerRight,
     widthFactor: isLandscape ? 0.4 : 1,
-    child: FutureBuilder(
-      key: ValueKey(_selected),
-      future: _layout,
-      builder: (context, snapshot) {
-        final layout = snapshot.data;
-        if (layout == null) return const SizedBox.shrink();
-        return TicketSheet(
-          key: ValueKey(isLandscape), // starts collapsed after a rotation
-          layout: layout,
-          view: _view,
-          selection: _selection,
-          maxSize: isLandscape ? 1 : 0.6,
-        );
-      },
+    child: _withLayout(
+      (layout) => TicketSheet(
+        key: ValueKey(isLandscape), // starts collapsed after a rotation
+        layout: layout,
+        view: _view,
+        selection: _selection,
+        maxSize: isLandscape ? 1 : 0.6,
+      ),
     ),
   );
 
-  Widget _buildMapWithLegend() => Column(
+  Widget _buildMapColumn(bool isLandscape) => Column(
     children: [
+      if (!isLandscape) _buildToolbar(),
       Expanded(
-        child: FutureBuilder(
-          // A new city starts empty, so the old map cannot be tapped.
-          key: ValueKey(_selected),
-          future: _layout,
-          builder: _buildMap,
+        child: _withLayout(
+          (layout) => SeatMap(
+            layout: layout,
+            view: _view,
+            selection: _selection,
+            filter: _filter,
+          ),
+          orElse: _buildLoading,
         ),
       ),
       const SizedBox(height: 8),
@@ -152,17 +158,44 @@ class _SeatMapScreenState extends State<SeatMapScreen> {
     ],
   );
 
-  Widget _buildMap(
-    BuildContext context,
-    AsyncSnapshot<SeatMapLayout> snapshot,
-  ) {
-    if (snapshot.hasError) {
-      return Center(child: Text('Không tải được sơ đồ: ${snapshot.error}'));
-    }
-    final layout = snapshot.data;
-    if (layout == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    return SeatMap(layout: layout, view: _view, selection: _selection);
-  }
+  /// Landscape is short, so the toolbar moves here and the map keeps its height.
+  Widget _buildSidePanel(bool isLandscape) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (isLandscape) _buildToolbar(),
+      const Expanded(
+        child: TicketPolicy(bottomInset: TicketSheet.collapsedHeight),
+      ),
+    ],
+  );
+
+  Widget _buildToolbar() => _withLayout(
+    (layout) => MapToolbar(
+      layout: layout,
+      view: _view,
+      selection: _selection,
+      filter: _filter,
+    ),
+  );
+
+  /// Builds a widget that needs the map data of the selected city.
+  Widget _withLayout(
+    Widget Function(SeatMapLayout layout) builder, {
+    Widget Function(Object? error)? orElse,
+  }) => FutureBuilder(
+    // A new city starts empty, so the old map cannot be tapped.
+    key: ValueKey(_selected),
+    future: _layout,
+    builder: (context, snapshot) {
+      final layout = snapshot.data;
+      if (layout != null) return builder(layout);
+      return orElse?.call(snapshot.error) ?? const SizedBox.shrink();
+    },
+  );
+
+  Widget _buildLoading(Object? error) => Center(
+    child: error == null
+        ? const CircularProgressIndicator()
+        : Text('Không tải được sơ đồ: $error'),
+  );
 }

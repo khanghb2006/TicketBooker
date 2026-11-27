@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/seat.dart';
 import '../state/map_view.dart';
+import '../state/ticket_filter.dart';
 import '../state/ticket_selection.dart';
 import 'seat_map_layout.dart';
 import 'seat_map_painter.dart';
@@ -14,14 +15,27 @@ class SeatMap extends StatelessWidget {
     required this.layout,
     required this.view,
     required this.selection,
+    required this.filter,
   });
 
   final SeatMapLayout layout;
   final MapView view;
   final TicketSelection selection;
+  final TicketFilter filter;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      _buildMap(),
+      ListenableBuilder(
+        listenable: Listenable.merge([filter, selection]),
+        builder: _buildEmptyNotice,
+      ),
+    ],
+  );
+
+  Widget _buildMap() => LayoutBuilder(
     builder: (context, constraints) {
       final viewport = constraints.biggest;
       return GestureDetector(
@@ -37,11 +51,29 @@ class SeatMap extends StatelessWidget {
             _tap(context, view.toWorld(details.localPosition, viewport)),
         child: CustomPaint(
           size: Size.infinite,
-          painter: SeatMapPainter(layout, view, selection),
+          painter: SeatMapPainter(layout, view, selection, filter),
         ),
       );
     },
   );
+
+  /// Tells the user the filter matches nothing; touches pass through it.
+  Widget _buildEmptyNotice(BuildContext context, Widget? _) {
+    final hasResult = layout.tickets.any(
+      (seat) => filter.matches(seat, selection),
+    );
+    if (hasResult) return const SizedBox.shrink();
+    return const IgnorePointer(
+      child: Center(
+        child: Card(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Không có vé nào phù hợp'),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// [point] is in map units, so zoom and pan are already accounted for.
   void _tap(BuildContext context, Offset point) {

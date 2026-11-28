@@ -20,7 +20,6 @@ class SeatMapPainter extends CustomPainter {
   final TicketSelection selection;
   final TicketFilter filter;
 
-  static const _corner = Radius.circular(6);
   static const _fontSize = 28.0;
   static const _zoneFontSize = 72.0;
   static const _counterFontSize = 40.0;
@@ -30,7 +29,8 @@ class SeatMapPainter extends CustomPainter {
   static const _badgeGap = 110.0;
   static const _badgeSize = Size(160, 60);
 
-  // Paints are created once and reused on every frame.
+  // Paints and shapes are created once and reused on every frame.
+  static final _stage = MapShape.rounded(SeatMapLayout.stage);
   static final _stagePaint = Paint()..color = Colors.blueGrey.shade200;
   static final _bookedPaint = Paint()..color = SeatColors.booked;
   static final _lockedPaint = Paint()
@@ -79,6 +79,21 @@ class SeatMapPainter extends CustomPainter {
       _textPainter('Chọn $n', _counterFontSize),
   ];
 
+  /// Center and box of the count badge of each zone.
+  late final List<(Offset, RRect)> _badges = [
+    for (final zone in layout.zones)
+      _badge(zone.area.center.translate(0, _badgeGap)),
+  ];
+
+  static (Offset, RRect) _badge(Offset center) {
+    final rect = Rect.fromCenter(
+      center: center,
+      width: _badgeSize.width,
+      height: _badgeSize.height,
+    );
+    return (center, MapShape.rounded(rect));
+  }
+
   static TextPainter _textPainter(String text, [double size = _fontSize]) =>
       TextPainter(
         text: TextSpan(
@@ -95,7 +110,7 @@ class SeatMapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _applyView(canvas, size);
-    _drawBox(canvas, SeatMapLayout.stage, _stagePaint);
+    canvas.drawRRect(_stage, _stagePaint);
     _drawSeats(canvas);
     _drawZones(canvas);
     _drawTexts(canvas); // after the boxes, so text stays on top
@@ -114,46 +129,39 @@ class SeatMapPainter extends CustomPainter {
   void _drawSeats(Canvas canvas) {
     for (var i = 0; i < layout.seats.length; i++) {
       final seat = layout.seats[i];
-      final rect = layout.seatRects[i];
+      final box = layout.seatShapes[i].box;
       if (selection.contains(seat)) {
-        _drawSelected(canvas, rect);
+        _drawSelected(canvas, box);
       } else {
-        _drawBox(canvas, rect, _paintFor(seat));
+        canvas.drawRRect(box, _paintFor(seat));
       }
     }
   }
 
-  void _drawSelected(Canvas canvas, Rect rect) {
-    _drawBox(canvas, rect, _selectedPaint);
-    _drawBox(canvas, rect, _selectedBorderPaint);
+  void _drawSelected(Canvas canvas, RRect box) {
+    canvas.drawRRect(box, _selectedPaint);
+    canvas.drawRRect(box, _selectedBorderPaint);
   }
 
   /// A zone turns grey when sold out and shows the chosen count.
   void _drawZones(Canvas canvas) {
-    for (final zone in layout.zones) {
-      final paint = zone.available > 0
+    for (var i = 0; i < layout.zones.length; i++) {
+      final paint = layout.zones[i].available > 0
           ? _availablePaints[TicketType.standing]!
           : _bookedPaint;
-      _drawBox(canvas, zone.area, paint);
-      _drawBadge(canvas, zone);
+      canvas.drawRRect(layout.zoneShapes[i].box, paint);
+      _drawBadge(canvas, i);
     }
   }
 
-  /// Outlines a zone that has selected tickets.
-  void _drawBadge(Canvas canvas, StandingZone zone) {
-    final count = selection.countIn(zone.tickets);
+  /// Outlines zone [i] when it has selected tickets.
+  void _drawBadge(Canvas canvas, int i) {
+    final count = selection.countIn(layout.zones[i].tickets);
     if (count == 0) return;
 
-    final center = zone.area.center.translate(0, _badgeGap);
-    _drawBox(canvas, zone.area, _selectedBorderPaint);
-    _drawSelected(
-      canvas,
-      Rect.fromCenter(
-        center: center,
-        width: _badgeSize.width,
-        height: _badgeSize.height,
-      ),
-    );
+    final (center, badge) = _badges[i];
+    canvas.drawRRect(layout.zoneShapes[i].box, _selectedBorderPaint);
+    _drawSelected(canvas, badge);
     _drawText(canvas, _badgeTexts[count - 1], center);
   }
 
@@ -163,26 +171,23 @@ class SeatMapPainter extends CustomPainter {
     bool matches(Seat seat) => filter.matches(seat, selection);
 
     for (var i = 0; i < layout.seats.length; i++) {
-      if (!matches(layout.seats[i])) _dim(canvas, layout.seatRects[i]);
+      if (!matches(layout.seats[i])) {
+        canvas.drawRRect(layout.seatShapes[i].veil, _dimPaint);
+      }
     }
-    for (final zone in layout.zones) {
-      if (!zone.tickets.any(matches)) _dim(canvas, zone.area);
+    for (var i = 0; i < layout.zones.length; i++) {
+      if (!layout.zones[i].tickets.any(matches)) {
+        canvas.drawRRect(layout.zoneShapes[i].veil, _dimPaint);
+      }
     }
   }
-
-  // Slightly larger, to cover borders drawn on the edge.
-  void _dim(Canvas canvas, Rect rect) =>
-      _drawBox(canvas, rect.inflate(2), _dimPaint);
 
   /// Rings the ticket picked in the cart.
   void _drawFocus(Canvas canvas) {
     final ticket = selection.focused;
     if (ticket == null) return;
-    _drawBox(canvas, layout.areaOf(ticket).inflate(6), _focusPaint);
+    canvas.drawRRect(layout.shapeOf(ticket).ring, _focusPaint);
   }
-
-  void _drawBox(Canvas canvas, Rect rect, Paint paint) =>
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, _corner), paint);
 
   void _drawTexts(Canvas canvas) {
     for (final (text, center) in _texts) {

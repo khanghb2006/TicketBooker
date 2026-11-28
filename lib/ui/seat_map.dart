@@ -49,9 +49,12 @@ class SeatMap extends StatelessWidget {
         ),
         onTapUp: (details) =>
             _tap(context, view.toWorld(details.localPosition, viewport)),
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: SeatMapPainter(layout, view, selection, filter),
+        // Own layer: repainting the map leaves the rest of the screen alone.
+        child: RepaintBoundary(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: SeatMapPainter(layout, view, selection, filter),
+          ),
         ),
       );
     },

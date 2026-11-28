@@ -10,6 +10,21 @@ typedef StandingZone = ({
   int available,
 });
 
+/// Rounded boxes of one map area, built once so painting creates none.
+class MapShape {
+  MapShape(Rect area)
+    : box = rounded(area),
+      veil = rounded(area.inflate(2)), // also covers borders on the edge
+      ring = rounded(area.inflate(6));
+
+  static RRect rounded(Rect rect) =>
+      RRect.fromRectAndRadius(rect, const Radius.circular(6));
+
+  final RRect box;
+  final RRect veil;
+  final RRect ring;
+}
+
 /// Where everything sits on the map, in map units (not screen pixels).
 class SeatMapLayout {
   factory SeatMapLayout(List<Seat> tickets) {
@@ -57,6 +72,14 @@ class SeatMapLayout {
 
   final List<StandingZone> zones;
 
+  /// `seatShapes[i]` and `zoneShapes[i]` draw `seats[i]` and `zones[i]`.
+  late final List<MapShape> seatShapes = [
+    for (final rect in seatRects) MapShape(rect),
+  ];
+  late final List<MapShape> zoneShapes = [
+    for (final zone in zones) MapShape(zone.area),
+  ];
+
   /// Every ticket on the map, seated and standing.
   Iterable<Seat> get tickets =>
       seats.followedBy(zones.expand((zone) => zone.tickets));
@@ -74,6 +97,11 @@ class SeatMapLayout {
   Rect areaOf(Seat ticket) => ticket.type == TicketType.standing
       ? _zoneOf(ticket).area
       : _seatRect(ticket);
+
+  /// The prepared shape of [ticket]'s area.
+  MapShape shapeOf(Seat ticket) => ticket.type == TicketType.standing
+      ? zoneShapes[zones.indexOf(_zoneOf(ticket))]
+      : seatShapes[seats.indexWhere((seat) => seat.id == ticket.id)];
 
   /// Name shown in the cart; the database id is the ticket code.
   String nameOf(Seat ticket) => switch (ticket.type) {

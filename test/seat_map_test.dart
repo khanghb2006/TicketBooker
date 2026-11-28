@@ -36,10 +36,12 @@ void main() {
   final layout = SeatMapLayout([free, booked, standing]);
   late MapView view;
   late TicketSelection selection;
+  late TicketFilter filter;
 
   setUp(() {
     view = MapView(SeatMapLayout.size);
     selection = TicketSelection();
+    filter = TicketFilter();
   });
 
   Future<void> pumpMap(WidgetTester tester) => tester.pumpWidget(
@@ -49,7 +51,7 @@ void main() {
           layout: layout,
           view: view,
           selection: selection,
-          filter: TicketFilter(),
+          filter: filter,
         ),
       ),
     ),
@@ -93,6 +95,26 @@ void main() {
 
     expect(find.text('Ghế đã được đặt'), findsOneWidget);
     expect(selection.count, 0);
+  });
+
+  testWidgets('draws selection, focus and filter together', (tester) async {
+    selection
+      ..toggle(free)
+      ..toggle(standing)
+      ..focus(standing);
+    filter.toggleType(TicketType.vip);
+    await pumpMap(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.descendant(
+        of: find.byType(SeatMap),
+        matching: find.byType(CustomPaint),
+      ),
+      paints..rrect(),
+    );
+    expect(layout.shapeOf(standing), same(layout.zoneShapes[1]));
+    expect(layout.shapeOf(booked), same(layout.seatShapes[1]));
   });
 
   testWidgets('a standing zone opens a ticket counter', (tester) async {

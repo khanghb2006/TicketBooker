@@ -48,24 +48,32 @@ class MapView extends ChangeNotifier {
 
   /// Handles pan and pinch: keeps the anchor under the focal point.
   void updateGesture(Offset focal, double pinch, Size viewport) {
+    final before = camera;
     _zoom = clampDouble(_startZoom * pinch, minZoom, maxZoom);
     final fromMiddle = focal - viewport.center(Offset.zero);
     _center = _onMap(_anchor - fromMiddle / scaleFor(viewport));
-    notifyListeners();
+    _notifyIfMoved(before);
   }
 
   /// Puts [point] (map units) in the middle of the screen.
   void focusOn(Offset point, double zoom) {
+    final before = camera;
     _zoom = clampDouble(zoom, minZoom, maxZoom);
     _center = _onMap(point);
-    notifyListeners();
+    _notifyIfMoved(before);
   }
 
   /// Places the camera [t] (0 to 1) of the way from [from] to [to].
   void moveBetween(MapCamera from, MapCamera to, double t) {
+    final before = camera;
     _center = Offset.lerp(from.center, to.center, t)!;
     _zoom = lerpDouble(from.zoom, to.zoom, t)!;
-    notifyListeners();
+    _notifyIfMoved(before);
+  }
+
+  /// No repaint when a gesture is stopped by a limit.
+  void _notifyIfMoved(MapCamera before) {
+    if (camera != before) notifyListeners();
   }
 
   /// The screen middle stays on the map, so the map can never be lost.

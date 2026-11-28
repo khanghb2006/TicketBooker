@@ -56,4 +56,19 @@ void main() {
       viewport.center(Offset.zero),
     );
   });
+
+  test('listeners hear nothing while a limit holds the view still', () {
+    final view = MapView(map);
+    var repaints = 0;
+    view.addListener(() => repaints++);
+
+    // Already fully zoomed out and centered: pinching in changes nothing.
+    view
+      ..startGesture(viewport.center(Offset.zero), viewport)
+      ..updateGesture(viewport.center(Offset.zero), 0.5, viewport);
+    expect(repaints, 0);
+
+    view.updateGesture(viewport.center(Offset.zero), 2, viewport);
+    expect(repaints, 1);
+  });
 }

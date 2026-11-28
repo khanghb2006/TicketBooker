@@ -43,7 +43,7 @@ class TicketSelection extends ChangeNotifier {
   }
 
   void focus(Seat seat) {
-    if (!contains(seat)) return;
+    if (!contains(seat) || _focused?.id == seat.id) return;
     _focused = seat;
     notifyListeners();
   }

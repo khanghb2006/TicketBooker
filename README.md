@@ -188,18 +188,20 @@ Giới hạn: trạng thái không được lưu xuống bộ nhớ máy, tắt 
 
 ### Kết quả đo
 
-> **TODO:** đo ở chế độ profile rồi điền vào đây. Chạy `flutter run --profile`, bấm `P` để bật Performance Overlay, sau đó kéo, zoom, chọn vé và bật lọc.
+Không có máy Android thật, và emulator không hỗ trợ chế độ profile hay release. Vì vậy kết quả dưới đây đo ở chế độ debug, chỉ mang tính tham khảo. Debug chậm hơn profile nhiều lần.
 
-| Mục                     | Kết quả |
-| ----------------------- | ------- |
-| Thiết bị                | TODO    |
-| Khi kéo và zoom         | TODO    |
-| Khi chọn vé và lọc      | TODO    |
-| Ảnh Performance Overlay | TODO    |
+| Mục                     | Kết quả                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| Thiết bị                | Emulator Android (API 37), chế độ debug                                                     |
+| Thời gian mỗi frame     | Raster: trung bình 10,3 ms, chậm nhất 29,1 ms. UI: trung bình 6,5 ms, chậm nhất 113,4 ms    |
+| Khi kéo và zoom         | Phản hồi mượt. Trung bình dưới 16 ms/frame, chỉ có vài frame lẻ vượt ngưỡng                 |
+| Khi chọn vé và lọc      | Chỉ vẽ thêm vài frame rồi dừng                                                              |
+| Khi không thao tác      | Performance Overlay không ghi nhận frame mới (HN-03)                                        |
+| Ảnh Performance Overlay | ![Performance Overlay](docs/perf-overplay.png)                                              |
 
-## 9. Video minh họa
+## 9. Video minh họa 
 
-> **TODO:** dán đường dẫn video (1 đến 5 phút, để ở chế độ ai có đường dẫn cũng xem được).
+Link: https://youtu.be/OArLtns_4vg
 
 ## 10. Nhật ký sử dụng AI Agent
 
